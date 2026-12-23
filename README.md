@@ -171,8 +171,6 @@ claumon 的資料庫沒有帳號欄位，帳號要靠 `~/.claumon/account-timeli
 
 我們用另一個獨立的方法驗證過這套歸屬方式。API 回應中 `extra_usage` 的帳號設定，在 louis 與其他帳號之間不同，用這個特徵分出 louis 的全部 2 分鐘資料後，14 個週期的最高值與 reset 前高點，都和匯入結果完全一致。
 
-舊的 `chart`、`export`、`accounts` 指令仍可讀 `usage.db`（`--db` 指定位置），但它們是逐筆依時間軸切分帳號，帳號切換後的幾個小時會算錯，只適合看整體趨勢。
-
 ---
 
 ## 專案結構
@@ -189,7 +187,7 @@ claude-usage-tracker/
     ├── usagelog.py          # 讀記錄檔、解析 API 回應、依帳號與週期彙整、claumon 匯入
     ├── daily.py             # 每日月報 CSV 與折線圖
     ├── weekly.py            # 每週摘要 CSV 與長條圖
-    ├── db.py / export.py / chart.py / account.py   # 舊 claumon 資料庫的匯出與圖表
+    └── account.py / db.py   # 帳號解析，以及讀取舊 claumon 資料
 ```
 
 ---

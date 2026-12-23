@@ -28,24 +28,6 @@ def test_load_timeline_sorts_and_skips_bad_lines(tmp_path):
     assert tl[0].ts == datetime(2026, 7, 2, 1, 0, tzinfo=timezone.utc)
 
 
-def test_account_intervals_splits_and_last_runs_to_now():
-    tl = [_b((2026, 7, 2, 1, 0), "u1"), _b((2026, 7, 2, 9, 0), "u2")]
-    now = datetime(2026, 7, 2, 12, 0, tzinfo=timezone.utc)
-    iv = acc.account_intervals(tl, now)
-    assert iv["u1"] == [(datetime(2026, 7, 2, 1, 0, tzinfo=timezone.utc),
-                         datetime(2026, 7, 2, 9, 0, tzinfo=timezone.utc))]
-    assert iv["u2"] == [(datetime(2026, 7, 2, 9, 0, tzinfo=timezone.utc), now)]
-
-
-def test_account_intervals_same_account_multiple_segments():
-    tl = [_b((2026, 7, 2, 1, 0), "u1"),
-          _b((2026, 7, 2, 5, 0), "u2"),
-          _b((2026, 7, 2, 8, 0), "u1")]
-    now = datetime(2026, 7, 2, 10, 0, tzinfo=timezone.utc)
-    iv = acc.account_intervals(tl, now)
-    assert len(iv["u1"]) == 2
-
-
 def test_resolve_account_by_uuid_email_and_substring():
     tl = [_b((2026, 7, 2, 1, 0), "uuid-aaa", "alice@x.com", "Alice"),
           _b((2026, 7, 2, 9, 0), "uuid-bbb", "bob@x.com", "Bob")]
@@ -64,13 +46,3 @@ def test_resolve_account_ambiguous_and_missing_raise():
         acc.resolve_account(tl, "zzz")       # 對不到
     with pytest.raises(acc.AccountSelectionError):
         acc.resolve_account([], "anything")  # 空時間軸
-
-
-def test_boundaries_for_range_is_exclusive_start_inclusive_end():
-    tl = [_b((2026, 7, 2, 1, 0), "u1"),
-          _b((2026, 7, 2, 5, 0), "u2"),
-          _b((2026, 7, 2, 9, 0), "u1")]
-    s = datetime(2026, 7, 2, 1, 0, tzinfo=timezone.utc)
-    e = datetime(2026, 7, 2, 9, 0, tzinfo=timezone.utc)
-    got = acc.boundaries_for_range(tl, s, e)
-    assert [b.uuid for b in got] == ["u2", "u1"]  # 排除等於 start 的首筆、含等於 end

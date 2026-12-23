@@ -76,7 +76,7 @@ if (-not $SkipClaudeCode) {
 
 # 2. 讓舊的 claumon 退役 ---------------------------------------------------------
 # claumon 常駐監看 ~/.claude 並每 2 分鐘打一次 API；改用下方每小時的記錄排程後就不需要它。
-# 只移除程式與排程，~/.claumon 的歷史資料保留（舊的 chart / export 指令仍可讀）。
+# 只移除程式與排程，~/.claumon 的歷史資料保留（import-claumon 可匯入）。
 Write-Step 2 "移除舊的 claumon 背景常駐（保留 ~/.claumon 歷史資料）"
 $claumonDir = "$env:LOCALAPPDATA\Programs\claumon"
 if ((Get-ScheduledTask -TaskName "ClaumonWatchdog" -ErrorAction SilentlyContinue) -or (Test-Path $claumonDir)) {

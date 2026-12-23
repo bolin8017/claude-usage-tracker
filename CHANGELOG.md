@@ -32,6 +32,8 @@
   每週用量仍取最高值，不把 reset 前後相加。
 
 ### Removed
+- `claude-usage export`、`chart`、`accounts`：只讀舊的 claumon 資料庫，切換帳號後的幾個小時會算錯。
+  `~/.claumon` 的資料不動，weekly 歷史可用 `import-claumon` 匯入。
 - `claumon-account-track.ps1` 與 `docs/setup-guide.md`（claumon 部署指南）。
 
 ### Added

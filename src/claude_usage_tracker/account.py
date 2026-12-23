@@ -1,14 +1,14 @@
-"""帳號時間軸：讀 ~/.claumon/account-timeline.jsonl，換算各帳號的用量時間區間。
+"""帳號時間軸：讀 ~/.claumon/account-timeline.jsonl，並把 --account 的輸入解析成帳號。
 
 時間軸由舊版 watchdog 的 claumon-account-track.ps1 追加（已移除），只供讀取舊 claumon 資料。
-本模組純讀取、無副作用；now 由呼叫端傳入以利測試。
+本模組純讀取、無副作用。
 """
 from __future__ import annotations
 
 import json
 import os
 from datetime import datetime, timezone
-from typing import Dict, List, NamedTuple, Tuple
+from typing import Dict, List, NamedTuple
 
 
 class Boundary(NamedTuple):
@@ -59,16 +59,6 @@ def load_timeline(path: str) -> List[Boundary]:
     return out
 
 
-def account_intervals(timeline: List[Boundary],
-                      now_utc: datetime) -> Dict[str, List[Tuple[datetime, datetime]]]:
-    """每個 uuid 擁有的 UTC 區間 [start, end)；最後一筆到 now_utc。"""
-    intervals: Dict[str, List[Tuple[datetime, datetime]]] = {}
-    for i, b in enumerate(timeline):
-        end = timeline[i + 1].ts if i + 1 < len(timeline) else now_utc
-        intervals.setdefault(b.uuid, []).append((b.ts, end))
-    return intervals
-
-
 def list_accounts(timeline: List[Boundary]) -> List[AccountInfo]:
     """時間軸上已知帳號（依 first_seen 排序）；email/display_name 取該帳號最後一筆。"""
     order: List[str] = []
@@ -107,9 +97,3 @@ def resolve_account(timeline: List[Boundary], query: str) -> str:
     if len(subs) > 1:
         raise AccountSelectionError(f"'{query}' 對到多個帳號：{cands}")
     raise AccountSelectionError(f"找不到符合 '{query}' 的帳號；可選：{cands}")
-
-
-def boundaries_for_range(timeline: List[Boundary],
-                         start_utc: datetime, end_utc: datetime) -> List[Boundary]:
-    """回傳 ts 落在 (start_utc, end_utc] 內的邊界（供圖表換帳號標記用）。"""
-    return [b for b in timeline if start_utc < b.ts <= end_utc]
