@@ -5,7 +5,13 @@
 
 ## [Unreleased]
 
+### Fixed
+- `token-refresh.ps1` 續期前會先取得 Claude Code 續期用的鎖。原本兩邊可能同時用掉同一個一次性的
+  refresh token，晚到的收到 HTTP 400，登入就此失效，記錄也跟著中斷到下次 `/login`。
+
 ### Changed
+- 帳號資訊改成一天查一次（原本每小時一次），API 呼叫從每天 48 次降到約 25 次。token 還沒快過期時，
+  也不再執行續期腳本。
 - 改用每小時一次的排程 `ClaudeUsageLogger`（`scripts/usage-logger.ps1`）取代常駐的 claumon：
   不再監看 `~/.claude`，每次只讀一個憑證檔、打用量與帳號兩支 API，追加一行到
   `~/.claude-usage/usage-log.jsonl`（保存原始回應）。`install.ps1` 會移除舊的 claumon 程式與排程，

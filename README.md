@@ -11,7 +11,7 @@
 
 ## 特色
 
-- **輕量**：沒有常駐程式，也不掃描 `~/.claude` 資料夾。排程每小時啟動一次，讀一個憑證檔、打兩支 API（用量與帳號資訊），寫一行紀錄就結束。
+- **輕量**：沒有常駐程式，也不掃描 `~/.claude` 資料夾。排程每小時啟動一次，讀一個憑證檔、打一次用量 API，寫一行紀錄就結束。帳號資訊一天只查一次。
 - **涵蓋全部用量**：額度 API 回傳的是帳號層級的數字，不只本機的 Claude Code，在其他電腦或在 Claude 對話（Chats）的用量也都算在內。報表會用 API 提供的分類（Claude Code、Chats、Cowork、Other）列出各自占多少。
 - **依帳號分開**：每筆紀錄都帶帳號 uuid 與 email，報表依帳號分列。
 - **支援 claude-swap**：指定 `-SwapProfile` 後，不管當下切到哪個帳號，都只記錄指定的那個帳號。
@@ -136,11 +136,15 @@ claude-usage weekly --month 2026-11 --account louis   # 只看某個帳號
 - 沒給 `-SwapProfile`：讀 `~/.claude/.credentials.json`，也就是當下登入的帳號。
 - 有給 `-SwapProfile louis`：如果 `~/.claude/.credential-owner` 是 `louis`，代表 louis 正在使用，就讀 `~/.claude`；否則讀 `~/.claude-louis/.credentials.json`。
 
-用量和帳號資訊是用同一個 token（登入用的存取憑證）查的，所以紀錄上的帳號一定和數字對得起來。
+紀錄上的帳號一定和數字對得起來：憑證檔裡同時有 token（登入用的存取憑證）和帳號 ID，兩者一次讀出。帳號 ID 和上一筆紀錄相同就沿用那一筆的 email；每天第一次執行，或帳號 ID 不同時，才用同一個 token 重新查帳號資訊。
 
 ### token 續期
 
-access token 大約 8 小時就會過期。每次記錄前，`token-refresh.ps1` 會檢查 token：只有在快過期（剩不到 120 秒）或已經過期時，才用 OAuth refresh grant（以 refresh token 換新 access token 的流程）續期並寫回原本的檔案。Claude Code 正在執行時，會在過期前約 4 分鐘自己續期，一定比這支腳本先動手，所以兩邊不會搶著輪替 refresh token。如果電腦關機太久，連 refresh token 都過期了，就需要重新執行一次 `claude` 登入。
+access token 大約 8 小時就會過期。每次記錄前，`token-refresh.ps1` 會檢查 token：只有在快過期（剩不到 120 秒）或已經過期時，才用 OAuth refresh grant（以 refresh token 換新 access token 的流程）續期並寫回原本的檔案。Claude Code 正在執行時，會在過期前約 4 分鐘自己續期，通常輪不到這支腳本。
+
+refresh token 是一次性的，兩個程式同時拿同一個去換，晚到的會被拒絕，Claude Code 還會因此清掉登入，要重新 `/login`。斷網或休眠結束時最容易撞上。所以腳本續期前會先取得 Claude Code 自己續期時用的鎖；拿不到就代表 Claude Code 正在換，等它換完直接用新的。
+
+如果電腦關機太久，連 refresh token 都過期了，就需要重新執行一次 `claude` 登入。
 
 ### 失敗時
 
